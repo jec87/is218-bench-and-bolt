@@ -279,3 +279,13 @@ def test_status_buttons_match_server_rules(client):
         assert buttons(client) == list(STATUS_RULES.get(status, ()))
         if next_status:
             post(client, "/repair/1/status", {"status": next_status})
+
+
+def test_required_fields_are_marked_before_submitting(client):
+    # Peer review: show which fields are required up front, not only after a blank submit.
+    customer(client)
+    page = client.get("/request").get_data(as_text=True)
+    assert page.count('<span class="req" aria-hidden="true">*</span>') == 6  # 5 fields + the "* Required" note
+    assert "Required" in page
+    for label in ["Rider name", "Bike type", "Type of repair", "Repair description", "Payment method"]:
+        assert label + ' <span class="req"' in page

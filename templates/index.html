@@ -1,78 +1,50 @@
+{% extends 'base.html' if g.user else 'public_base.html' %}
+{% block content %}
+{% if g.user %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bench & Bolt | Repair Intake</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f5f0;
-            padding: 40px;
-        }
+<section class="member-home">
+    <span class="member-kicker">BENCH & BOLT / WORKSPACE</span>
+    <h1>Welcome back, {{ g.user.name }}.</h1>
 
-        .container {
-            max-width: 550px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-        }
+    {% if g.user.role == 'admin' %}
+    <p>Here's your workshop. Manage repairs and keep your business moving.</p>
 
-        h1 { color: #254b3b; }
+    <div class="member-grid">
+        <a href="/queue" class="member-card">
+            <span>01 / WORKSHOP</span>
+            <h2>Repair desk →</h2>
+            <p>Review requests and manage ongoing repairs.</p>
+        </a>
 
-        label {
-            display: block;
-            margin-top: 15px;
-            font-weight: bold;
-        }
-
-        input, select, textarea {
-            width: 100%;
-            padding: 10px;
-            margin-top: 5px;
-            box-sizing: border-box;
-        }
-
-        button {
-            margin-top: 20px;
-            padding: 12px 20px;
-            background: #254b3b;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>Bench & Bolt</h1>
-        <p>Staff Repair Inquiry Form</p>
-
-        <form method="POST" action="/submit">
-            <label for="rider">Rider Label</label>
-            <input id="rider" name="rider" required>
-
-            <label for="bike_type">Bike Type</label>
-            <select id="bike_type" name="bike_type" required>
-                <option value="city">City</option>
-                <option value="road">Road</option>
-                <option value="other">Other</option>
-            </select>
-
-            <label for="problem">Repair Problem</label>
-            <textarea id="problem" name="problem"
-                      minlength="1" maxlength="240"
-                      required></textarea>
-
-            <label for="preferred_day">Preferred Day (Optional)</label>
-            <input id="preferred_day" name="preferred_day"
-                   maxlength="40">
-
-            <button type="submit">Submit Repair Inquiry</button>
-        </form>
+        <a href="/analytics" class="member-card">
+            <span>02 / BUSINESS</span>
+            <h2>Earnings →</h2>
+            <p>View revenue and payment activity.</p>
+        </a>
     </div>
-</body>
-</html>
+
+    {% else %}
+    <p>Everything you need to keep your bike on the road.</p>
+
+    <div class="member-grid">
+        <a href="/dashboard" class="member-card">
+            <span>01 / YOUR WORKSPACE</span>
+            <h2>My repairs →</h2>
+            <p>Track your repairs and view your history.</p>
+        </a>
+
+        <a href="/request" class="member-card">
+            <span>02 / GET STARTED</span>
+            <h2>New repair →</h2>
+            <p>Tell us what your bike needs.</p>
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="member-footer">
+        GOOD RIDES. BETTER BIKES.
+    </div>
+</section>
+
+{% else %}
+<section class="hero"><div><span class="kicker">THE INDEPENDENT CYCLE WORKSHOP</span><h1>Good rides.<br>Better <em>bikes.</em></h1><p>From a flat tire to a full tune-up, get your bike ready for the road ahead.</p><a class="btn" href="/request">Start a repair request ↗</a><a class="secondary" href="{{ '/queue' if g.user and g.user.role=='admin' else '/#services' }}">{{ 'Repair desk' if g.user and g.user.role=='admin' else 'Explore services' }} →</a></div><div class="hero-visual"><img src="{{ url_for('static',filename='bike.svg') }}" alt="Bicycle technical illustration"><span class="figure-label">FIG. 01 / THE EVERYDAY MACHINE</span><span class="figure-number">01</span></div></section><div class="strip">01 / INSPECT <span>02 / REPAIR</span> 03 / RIDE AGAIN</div><section id="services"><span class="kicker">WHAT WE DO</span><h2>Back on two wheels.</h2><div class="cards">{% for icon,name,desc,price in [('◉','Tires & wheels','Flat tires, punctures and wheel checks',15),('↗','Brakes & gears','Brake adjustments and shifting issues',25),('⚙','Tune-ups','General maintenance and safety checks',60)] %}<article><b class="service-icon">{{icon}}</b><h3>{{name}}</h3><p>{{desc}}</p><small>Illustrative estimate from ${{price}}</small></article>{% endfor %}</div></section><section id="request" class="request"><div><span class="kicker">LET’S GET ROLLING</span><h2>Tell us what’s wrong.</h2><p>Submit a repair inquiry for staff review. This is not an appointment confirmation.</p><ol><li>Describe your bike and issue.</li><li>Our repair desk reviews your request.</li><li>Staff update your repair status.</li></ol></div><article><h3>Ready to get rolling?</h3><p>Submit and track your repair in the workshop portal.</p><a class="btn" href="/request">Start a repair request</a> {% if not g.user %}<a href="/register">Create account</a>{% endif %}</article></section>{% endif %}{% endblock %}

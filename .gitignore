@@ -3,3 +3,9 @@ __pycache__/
 *.pyc
 repairs.db
 customer-kit/CUSTOMER-NOTES-backup.md
+
+.session-key
+*.db
+.env
+__pycache__/
+.venv/

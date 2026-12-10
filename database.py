@@ -26,3 +26,12 @@ def init_db():
 
     connection.commit()
     connection.close()
+
+def migrate():
+    init_db()
+    with get_connection() as db:
+        db.execute('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, password TEXT NOT NULL, role TEXT NOT NULL)')
+        cols={r['name'] for r in db.execute('PRAGMA table_info(repairs)')}
+        for name, typ in [('user_id','INTEGER'),('service','TEXT'),('estimate','INTEGER'),('tracking','TEXT'),('photo','BLOB'),('created','TEXT'),('payment_method','TEXT'),('paid_amount','INTEGER'),('paid_date','TEXT'),('preferred_payment','TEXT')]:
+            if name not in cols: db.execute(f'ALTER TABLE repairs ADD COLUMN {name} {typ}')
+        db.execute('CREATE UNIQUE INDEX IF NOT EXISTS tracking_unique ON repairs(tracking)')

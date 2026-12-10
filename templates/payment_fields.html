@@ -1,0 +1,1 @@
+<div class="payment-options">{% for method in ['Card','Cash'] %}<label><input type="radio" name="preferred_payment" value="{{method}}" required {% if repair is defined and repair.preferred_payment==method %}checked{% endif %}> <span>{{method}}</span></label>{% endfor %}</div><p>Pay at pickup. No payment is collected online.</p>

@@ -1,138 +1,201 @@
-
 import pytest
-
 from app import app
-from database import init_db, get_connection
+from database import migrate, get_connection
+from werkzeug.security import generate_password_hash
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    test_database = tmp_path / "test_repairs.db"
-
     import database
-    monkeypatch.setattr(database, "DATABASE", str(test_database))
+    monkeypatch.setattr(
+        database, "DATABASE",
+        str(tmp_path / "test_repairs.db")
+    )
+    migrate()
+    monkeypatch.setitem(app.config, "TESTING", True)
 
-    init_db()
-
-    app.config["TESTING"] = True
+    with get_connection() as db:
+        db.execute(
+            "INSERT INTO users(name,email,password,role) VALUES(?,?,?,?)",
+            ("Test Staff", "stafftest",
+             generate_password_hash("testpassword123"), "admin")
+        )
 
     with app.test_client() as client:
         yield client
 
 
+def post(client, path, data):
+    with client.session_transaction() as session:
+        session.setdefault("csrf", "test-token")
+        token = session["csrf"]
+
+    return client.post(path, data={**data, "csrf": token})
+
+
+def customer(client, username="testcustomer"):
+    response = post(client, "/register", {
+        "name": "Test Rider",
+        "email": username,
+        "password": "testpassword123",
+        "confirm_password": "testpassword123"
+    })
+    assert response.status_code == 302
+
+    response = post(client, "/login/customer", {
+        "email": username,
+        "password": "testpassword123"
+    })
+    assert response.status_code == 302
+
+
+def staff(client):
+    response = post(client, "/login/admin", {
+        "email": "stafftest",
+        "password": "testpassword123"
+    })
+    assert response.status_code == 302
+
+
+def repair(client, **changes):
+    data = {
+        "rider": "Test Rider",
+        "bike_type": "city",
+        "problem": "Flat tire",
+        "preferred_day": "2026-12-15",
+        "service": "Flat tire / tire issue",
+        "preferred_payment": "Card"
+    }
+    data.update(changes)
+    return post(client, "/submit", data)
+
+
 def test_home_page(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert b"Bench & Bolt" in response.data
+    assert b"Good rides." in response.data
+
+
+def test_customer_login(client):
+    customer(client)
+    assert client.get("/dashboard").status_code == 200
+
+
+def test_staff_login(client):
+    staff(client)
+    assert client.get("/queue").status_code == 200
 
 
 def test_valid_repair_request(client):
-    response = client.post("/submit", data={
-        "rider": "Test Rider",
-        "bike_type": "city",
-        "problem": "Front brake is squeaking",
-        "preferred_day": "Friday"
-    })
+    customer(client)
+    assert repair(client).status_code == 302
 
-    assert response.status_code == 200
-    assert b"Pending review" in response.data
-
-    connection = get_connection()
-    repair = connection.execute(
-        "SELECT * FROM repairs"
-    ).fetchone()
-    connection.close()
-
-    assert repair["rider"] == "Test Rider"
-    assert repair["status"] == "Pending review"
+    with get_connection() as db:
+        row = db.execute("SELECT * FROM repairs").fetchone()
+        assert row["rider"] == "Test Rider"
+        assert row["status"] == "Pending review"
+        assert row["preferred_payment"] == "Card"
 
 
-def test_blank_problem_is_rejected(client):
-    response = client.post("/submit", data={
-        "rider": "Test Rider",
-        "bike_type": "city",
-        "problem": "",
-        "preferred_day": ""
-    })
-
-    assert response.status_code == 400
-
-
-def test_invalid_bike_type_is_rejected(client):
-    response = client.post("/submit", data={
-        "rider": "Test Rider",
-        "bike_type": "motorcycle",
-        "problem": "Broken wheel",
-        "preferred_day": ""
-    })
-
-    assert response.status_code == 400
-
-
-def test_overlong_problem_is_rejected(client):
-    response = client.post("/submit", data={
-        "rider": "Test Rider",
-        "bike_type": "city",
-        "problem": "A" * 241,
-        "preferred_day": ""
-    })
-
-    assert response.status_code == 400
+@pytest.mark.parametrize("changes", [
+    {"problem": ""},
+    {"bike_type": "motorcycle"},
+    {"problem": "A" * 241},
+    {"preferred_payment": ""},
+    {"service": "Invalid service"}
+])
+def test_invalid_repair(client, changes):
+    customer(client)
+    assert repair(client, **changes).status_code == 400
 
 
 def test_status_changes(client):
-    client.post("/submit", data={
-        "rider": "Test Rider",
-        "bike_type": "city",
-        "problem": "Flat tire",
-        "preferred_day": ""
-    })
+    customer(client)
+    assert repair(client).status_code == 302
+    staff(client)
 
-    response = client.post(
-        "/repair/1/status",
-        data={"status": "Accepted"}
-    )
-    assert response.status_code == 302
+    for status in ["Accepted", "In progress", "Completed"]:
+        response = post(client, "/repair/1/status", {
+            "status": status
+        })
+        assert response.status_code == 302
 
-    response = client.post(
-        "/repair/1/status",
-        data={"status": "Completed"}
-    )
-    assert response.status_code == 302
+    with get_connection() as db:
+        row = db.execute("SELECT * FROM repairs").fetchone()
+        assert row["status"] == "Completed"
 
 
-def test_pending_cannot_be_completed(client):
-    client.post("/submit", data={
-        "rider": "Test Rider",
-        "bike_type": "city",
-        "problem": "Flat tire",
-        "preferred_day": ""
-    })
+def test_invalid_status_change(client):
+    customer(client)
+    assert repair(client).status_code == 302
+    staff(client)
 
-    response = client.post(
-        "/repair/1/status",
-        data={"status": "Completed"}
-    )
-
-    assert response.status_code == 400
+    assert post(client, "/repair/1/status", {
+        "status": "Completed"
+    }).status_code == 400
 
 
-def test_declined_cannot_be_reopened(client):
-    client.post("/submit", data={
-        "rider": "Test Rider",
-        "bike_type": "road",
-        "problem": "Broken chain",
-        "preferred_day": ""
-    })
+def test_declined_cannot_reopen(client):
+    customer(client)
+    assert repair(client).status_code == 302
+    staff(client)
 
-    client.post(
-        "/repair/1/status",
-        data={"status": "Declined"}
-    )
+    assert post(client, "/repair/1/status", {
+        "status": "Declined"
+    }).status_code == 302
 
-    response = client.post(
-        "/repair/1/status",
-        data={"status": "Accepted"}
-    )
+    assert post(client, "/repair/1/status", {
+        "status": "Accepted"
+    }).status_code == 400
 
-    assert response.status_code == 400
+
+def test_customer_cannot_change_status(client):
+    customer(client)
+    assert repair(client).status_code == 302
+
+    assert post(client, "/repair/1/status", {
+        "status": "Accepted"
+    }).status_code == 403
+
+
+def test_repair_privacy(client):
+    customer(client)
+    assert repair(client).status_code == 302
+    customer(client, "secondcustomer")
+
+    assert client.get("/repair/1").status_code == 404
+
+
+@pytest.mark.parametrize("method", ["Card", "Cash"])
+def test_payment_and_earnings(client, method):
+    customer(client)
+    assert repair(client).status_code == 302
+    staff(client)
+
+    for status in ["Accepted", "Completed"]:
+        assert post(client, "/repair/1/status", {
+            "status": status
+        }).status_code == 302
+
+    assert post(client, "/repair/1/payment", {
+        "method": method,
+        "amount": "27.50"
+    }).status_code == 302
+
+    with get_connection() as db:
+        row = db.execute("SELECT * FROM repairs").fetchone()
+        assert row["paid_amount"] == 2750
+        assert row["payment_method"] == method
+
+    assert client.get("/analytics").status_code == 200
+
+
+def test_csrf_protection(client):
+    customer(client)
+    assert client.post("/submit", data={}).status_code == 400
+
+
+def test_logout(client):
+    customer(client)
+    assert post(client, "/logout", {}).status_code == 302
+    assert client.get("/dashboard").status_code == 302

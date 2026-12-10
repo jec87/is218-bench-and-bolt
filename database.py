@@ -1,7 +1,8 @@
 
 import sqlite3
 
-DATABASE = "repairs.db"
+import os
+DATABASE = os.environ.get("DATABASE_PATH", "repairs.db")
 
 
 def get_connection():

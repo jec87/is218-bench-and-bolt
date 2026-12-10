@@ -1,3 +1,129 @@
+# Bench & Bolt — Bicycle Repair Management
+
+**IS218-003 | Group Customer Studio | Fall 2026**
+
+## Project Overview
+
+Bench & Bolt is a bicycle repair management application
+that connects customers with workshop staff through
+a centralized repair management system.
+
+## Current Implementation
+
+The application has been implemented and tested locally.
+
+### Customer Features
+
+- Customer registration and secure login
+- Personalized customer dashboard
+- Repair request submission
+- Multiple repair service selections
+- Automatic price estimates
+- Bicycle photo uploads
+- Cash or card payment preference
+- Repair tracking numbers
+- Repair history and status tracking
+- Editing pending repair requests
+
+### Staff Features
+
+- Protected staff login
+- Repair management dashboard
+- Requested, in-progress, completed and overdue filters
+- Repair search and detailed records
+- Repair acceptance and rejection
+- Repair status management
+- Cash and card payment recording
+- Earnings analytics
+- Monthly revenue charts
+- Revenue breakdown by repair service
+- Payment method breakdown
+
+### User Interface
+
+- Custom forest-green and orange branding
+- Original bicycle illustration
+- Separate public and authenticated experiences
+- Simplified role-specific navigation
+- Consistent typography
+- Responsive layouts
+
+### Security
+
+- Hashed passwords
+- Role-based authorization
+- CSRF protection
+- Customer repair privacy
+- Server-side input validation
+- Protected staff operations
+
+### Technology
+
+- Python
+- Flask
+- SQLite
+- HTML, CSS and Jinja
+- Pillow
+- pytest
+
+## Automated Testing
+
+Latest local verification: December 10, 2026.
+
+**18 tests passed, 0 failed.**
+
+Tests cover authentication, repair submission,
+validation, status transitions, customer privacy,
+payment recording, analytics access and CSRF protection.
+
+Run tests:
+
+    python3 -m pytest -q
+
+## Run Locally
+
+    python3 -m pip install -r requirements.txt
+    python3 -m flask --app app run --port 5003
+
+Open http://127.0.0.1:5003/
+
+## Project Links
+
+- [GitHub Repository](https://github.com/jec87/is218-bench-and-bolt)
+- [Browser Demo](https://jec87.github.io/is218-bench-and-bolt/)
+
+The browser demo is a separate earlier prototype.
+The full Flask application includes the latest features.
+
+## Development Progress
+
+- [x] Initial project planning
+- [x] Database implementation
+- [x] Repair management workflow
+- [x] Customer and staff authentication
+- [x] Customer portal
+- [x] Staff dashboard
+- [x] Payment recording
+- [x] Earnings analytics
+- [x] Interface redesign
+- [x] Automated testing
+- [x] GitHub integration
+
+The implemented scope extends the original staff-intake
+plan to include customer self-service and earnings analytics.
+Formal approval of the expanded scope and final partner
+review are not documented here.
+
+AI assistance was used during implementation and testing.
+
+---
+
+## Original Project Planning Record
+
+The following section preserves the original assignment
+planning, proposed responsibilities and customer agreement.
+It represents the initial project stage, not current status.
+
 
 # Bench & Bolt — Repair Inquiry Queue
 

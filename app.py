@@ -12,6 +12,9 @@ if not os.environ.get('SECRET_KEY') and not keyfile.exists():
 app.secret_key=os.environ.get('SECRET_KEY') or keyfile.read_text()
 app.config.update(MAX_CONTENT_LENGTH=6*1024*1024,SESSION_COOKIE_HTTPONLY=True,SESSION_COOKIE_SAMESITE='Lax',SESSION_COOKIE_SECURE=os.environ.get('HTTPS_ONLY')=='1')
 migrate()
+# The one place the status rules live. The server checks changes against it,
+# and the detail page builds its buttons from it, so the two can't disagree.
+STATUS_RULES={'Pending review':('Accepted','Declined'),'Accepted':('In progress','Completed'),'In progress':('Completed',)}
 SERVICES={'Tires & wheels':15,'Brakes & gears':25,'Tune-up':60,'Other / inspection':0,'Flat tire / tire issue':27.5,'Gears / shifting':42.5,'Brakes':47.5,'Chain / drivetrain':50,'Wheel / spoke':50,'Pedals / crank':65,'Seat / seat post':25,'Handlebars / steering':40,'Lights / electrical':32.5,'General maintenance':90,'Loose or broken part':45,'Bike assembly':100,'Inspection / diagnosis':30}
 @app.before_request
 def load():
@@ -22,7 +25,7 @@ def load():
 @app.context_processor
 def context():
     if 'csrf' not in session: session['csrf']=secrets.token_hex(24)
-    return dict(csrf=session['csrf'],services=SERVICES)
+    return dict(csrf=session['csrf'],services=SERVICES,status_rules=STATUS_RULES)
 def require(role=None):
     def deco(fn):
         @wraps(fn)
@@ -145,8 +148,7 @@ def edit(repair_id):
 @require('admin')
 def update_status(repair_id):
     r=get_repair(repair_id); new=request.form.get('status','')
-    allowed={'Pending review':{'Accepted','Declined'},'Accepted':{'In progress','Completed'},'In progress':{'Completed'}}
-    if new not in allowed.get(r['status'],set()): abort(400,'Invalid status change.')
+    if new not in STATUS_RULES.get(r['status'],()): abort(400,'Invalid status change.')
     with get_connection() as db:
         changed=db.execute('UPDATE repairs SET status=? WHERE id=? AND status=?',(new,repair_id,r['status'])).rowcount
         # Only log it if the update actually happened (another tab may have changed it first).

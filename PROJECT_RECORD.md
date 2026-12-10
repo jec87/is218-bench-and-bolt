@@ -176,7 +176,70 @@ Member 2: reviewed and revised the project plan (owners/reviewers, build order, 
 
 ## First Working Slice
 
-*Review 2. Not started.*
+*Review 2. Written Dec 10, 2026 (turned in late). Built Nov 12 by Jiyeon; checks rerun Dec 10.*
+
+### What the slice does
+
+One stored request flows into the coordinator queue:
+staff fill in the intake form → the request is saved in SQLite with an ID and "Pending review" → it shows in the queue → staff open it and change its status.
+
+- **Built by Jiyeon (Member 1)**, Nov 12: [3b83ba5](https://github.com/jec87/is218-bench-and-bolt/commit/3b83ba5) (form, database, queue, detail page, status rules) and [c294f84](https://github.com/jec87/is218-bench-and-bolt/commit/c294f84) (tests).
+- The scope has grown since then (customer portal, payments, earnings, added Dec 10). Those are not part of this slice. See Review 3.
+
+### Checks (actually run Dec 10 on main, [27793cb](https://github.com/jec87/is218-bench-and-bolt/commit/27793cb))
+
+`python -m pytest -q` → **18 passed** (Claude ran it in my session). TODO: rerun on my Mac.
+
+| Kind | Test | Expected | Result |
+|---|---|---|---|
+| Success | `test_valid_repair_request` | Saved with "Pending review" | Passed |
+| Failure | `test_invalid_repair` (blank problem, motorcycle, 241-char problem, no payment, bad service) | 400, nothing saved | Passed |
+| Success | `test_status_changes` | Pending → Accepted → In progress → Completed | Passed |
+| Failure | `test_invalid_status_change` | Pending → Completed rejected (400) | Passed |
+| Failure | `test_declined_cannot_reopen` | Declined stays declined | Passed |
+
+**Not checked yet:** the request still being there after a real app restart (only covered indirectly, since every test reads back from the SQLite file).
+
+### Design experiment: status rules in one place
+
+**Problem Joyce found:** the allowed status changes were written twice: once in `app.py` (the server check) and once in `templates/detail.html` (which buttons to show). If someone edits one and not the other, the page shows a button the server rejects, or hides one it allows.
+
+**Two ways:**
+- **A, before:** two copies, one in the server and one in the page.
+- **B, tried:** one `STATUS_RULES` table in `app.py`. The server checks against it and the page builds its buttons from it.
+
+**What we did and checked (Dec 10):**
+1. Wrote `test_status_buttons_match_server_rules` first: at each step (Pending → Accepted → In progress → Completed), the buttons on the page must equal `STATUS_RULES` for that status. It failed at first, because there was no single table yet.
+2. Moved the rules into `STATUS_RULES` and pointed both the server and the page at it. **19 passed** (23 with status history).
+3. To prove the test is useful, broke the page on purpose (added a Completed button to Pending review). The test **failed**. Put it back, and it **passed** again.
+
+**Decision: keep B.** It's the same amount of code, there's one place to change a rule, and a test catches the page drifting. Cost: the page now depends on a value from the server code, which is fine for one small app.
+
+### Who did what
+
+- **Jiyeon (Member 1):** built the slice and its tests.
+- **Joyce (Member 2):** plan review ([PR #2](https://github.com/jec87/is218-bench-and-bolt/pull/2)), cross-reviewed Jiyeon's intake form, ran the status-rules experiment (with Claude), and wrote this section. Joyce's own build, status history, is Review 3.
+
+### Cross-review: Joyce tries Jiyeon's intake
+
+Joyce ran the app on her Mac (Dec 10), logged in as staff, and tried Jiyeon's intake form:
+- **Valid request:** saved, showed in the queue as Pending review, and Joyce moved it through to Completed.
+- **Missing input:** left a required field blank. The browser stopped it with "Please fill out this field," so nothing was sent.
+- **Finding:** the browser stops blank fields, but if a bad request does reach the server, the error shows as a plain text page instead of on the form (gap #4 from the plan review). Still open.
+
+### Peer observation
+
+A peer from outside the class tried the app on Joyce's Mac (Dec 10): registering, logging in with a wrong password (correctly refused), leaving fields blank (browser asked to fill them in), submitting a request, moving it through progress to Completed, and recording payment. Everything worked, and they had no suggestions.
+
+TODO: a real IS218 classmate review for Review 4 (the course asks for a classmate, and it needs an issue → change → retest).
+
+### AI use (Review 2)
+
+Claude read the commits, ran the tests, wrote the status-rules change and its test, and drafted this section. Joyce chose to keep the single table, did the cross-review in the running app herself, and checked the claims against the repo.
+
+### Review 2 submission line (Joyce)
+
+Member 2: cross-reviewed Jiyeon's intake form in the running app, found the status rules were copied in two places, and moved them into one table with a test that catches drift (23 passed with status history).
 
 ## Integrated Build
 

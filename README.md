@@ -109,8 +109,8 @@ The full Flask application includes the latest features.
 - [x] Automated testing
 - [x] GitHub integration
 
-The implemented scope extends the original staff-intake
-plan to include customer self-service and earnings analytics.
+The implemented scope also includes payment
+recording and earnings analytics.
 Formal approval of the expanded scope and final partner
 review are not documented here.
 
@@ -147,16 +147,17 @@ inquiries and manages them in one queue.
 Riders submit inquiries online.
 A coordinator reviews them in the queue.
 
-### Selected Scope: Option A
-Our team chose staff intake because
-we prefer the simpler workflow.
+### Selected Scope: Option B
+Our team chose rider intake so riders
+can submit inquiries and check their
+status, while staff keep one queue.
 
 The simulated customer approved this scope.
 
 ## Four Agreed User Stories
 
 1. Intake:
-Staff can submit a valid repair inquiry.
+A signed-in rider can submit a valid repair inquiry.
 The system generates an ID and starts
 the request as Pending review.
 
@@ -171,7 +172,7 @@ inquiries and complete accepted ones.
 Invalid status changes are rejected.
 
 4. Confirmation:
-Staff can see the request ID and
+The rider can see the request ID and
 Pending review status after submission.
 Queue and detail views stay consistent.
 
@@ -313,7 +314,7 @@ Run locally for trusted staff with `python -m pip install Flask`, then
 `python app.py`. Run the existing tests with `python -m pip install pytest`
 and `python -m pytest -q` from this repository.
 
-The separate demo in `docs/` follows the same staff intake and status rules.
+The separate demo in `docs/` follows the same intake and status rules.
 It saves fictional inquiries in this browser's localStorage. It has no shared
 staff database. Open it with `python -m http.server 8000 --directory docs`.
 For GitHub Pages, choose **Deploy from a branch**, **main**, and **/docs** under

@@ -15,20 +15,20 @@ A coordinator enters walk-in repair inquiries, reviews the queue, and updates re
 ### Option B — Rider Intake
 Riders submit repair inquiries online, and the coordinator reviews them.
 
-### Selected Option: A — Staff Intake
-Our team selected Option A because we prefer its simpler workflow and smaller interface.
+### Selected Option: B — Rider Intake
+Our team selected Option B so riders can submit inquiries themselves and check their status, while staff keep one review queue.
 
-Both team members agreed to the Bench & Bolt scenario. The fictional customer agreed to Option A during our simulated interview.
+Both team members agreed to the Bench & Bolt scenario. The fictional customer agreed to Option B during our simulated interview.
 
 ## Four Agreed User Stories
 
-1. Intake: Staff can create a repair inquiry and receive a unique ID with the status Pending review.
+1. Intake: A signed-in rider can submit a repair inquiry and receive a unique ID with the status Pending review.
 
 2. Review: Staff can view saved inquiries and their information in one queue, including after restarting the application.
 
 3. Decision: Staff can accept or decline pending requests and mark accepted repairs as Completed. Invalid status changes must be rejected.
 
-4. Handoff: Staff can see the same saved status in the queue and request detail view. The confirmation must not promise an appointment.
+4. Handoff: Staff and the rider see the same saved status in the queue, the request detail view, and My repairs. The confirmation must not promise an appointment.
 
 ## Required Data
 - Generated inquiry ID
@@ -65,9 +65,8 @@ The queue and detail view must show the same stored information.
 - No payments
 - No real customer information
 - No automated messages
-- No customer portal
 
-The first version is planned as a local application for trusted shop staff. A publicly accessible coordinator application would require server-side authentication and authorization.
+The application runs locally. Riders and staff sign in separately, and coordinator actions are protected by server-side authentication and authorization.
 
 ## Proposed Technology
 - Python
@@ -110,7 +109,7 @@ Deferred (Dec 10, 2026). The scenario's one change is a "Needs follow-up" flag o
 
 ## Current Evidence
 - Scenario selected: Bench & Bolt
-- Scope selected: Option A
+- Scope selected: Option B
 - Simulated customer agreement: Completed
 - Partner agreement on scenario: Confirmed
 - Detailed partner review: Pending

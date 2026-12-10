@@ -91,6 +91,7 @@ def submit():
         cur=db.execute("INSERT INTO repairs(rider,bike_type,problem,preferred_day,user_id,service,estimate,photo,tracking,preferred_payment,created) VALUES(?,?,?,?,?,?,?,?,?,?,date('now'))",(rider,bike,problem,day,g.user['id'],service,estimate,photo,None,preferred))
         rid=cur.lastrowid
         db.execute("UPDATE repairs SET tracking=? WHERE id=?",(f"BB-{rid:06d}",rid))
+        db.execute("INSERT INTO status_history(repair_id,from_status,to_status,changed_by) VALUES(?,NULL,'Pending review',?)",(rid,g.user['id']))
     flash(f'Request BB-{rid:06d} submitted.')
     return redirect(url_for('dashboard' if g.user['role']=='customer' else 'queue'))
 @app.get('/dashboard')
@@ -119,7 +120,11 @@ def get_repair(rid):
     return r
 @app.get('/repair/<int:repair_id>')
 @require()
-def repair_detail(repair_id): return render_template('detail.html',repair=get_repair(repair_id))
+def repair_detail(repair_id):
+    r=get_repair(repair_id)
+    with get_connection() as db:
+        history=db.execute('SELECT h.from_status,h.to_status,h.changed_at,u.name AS who FROM status_history h LEFT JOIN users u ON u.id=h.changed_by WHERE h.repair_id=? ORDER BY h.id',(repair_id,)).fetchall()
+    return render_template('detail.html',repair=r,history=history)
 @app.get('/repair/<int:repair_id>/photo')
 @require()
 def photo( repair_id):
@@ -142,7 +147,10 @@ def update_status(repair_id):
     r=get_repair(repair_id); new=request.form.get('status','')
     allowed={'Pending review':{'Accepted','Declined'},'Accepted':{'In progress','Completed'},'In progress':{'Completed'}}
     if new not in allowed.get(r['status'],set()): abort(400,'Invalid status change.')
-    with get_connection() as db: db.execute('UPDATE repairs SET status=? WHERE id=? AND status=?',(new,repair_id,r['status']))
+    with get_connection() as db:
+        changed=db.execute('UPDATE repairs SET status=? WHERE id=? AND status=?',(new,repair_id,r['status'])).rowcount
+        # Only log it if the update actually happened (another tab may have changed it first).
+        if changed: db.execute('INSERT INTO status_history(repair_id,from_status,to_status,changed_by) VALUES(?,?,?,?)',(repair_id,r['status'],new,g.user['id']))
     return redirect(url_for('repair_detail',repair_id=repair_id))
 @app.post('/repair/<int:repair_id>/payment')
 @require('admin')

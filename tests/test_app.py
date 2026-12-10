@@ -199,3 +199,61 @@ def test_logout(client):
     customer(client)
     assert post(client, "/logout", {}).status_code == 302
     assert client.get("/dashboard").status_code == 302
+
+
+def history(repair_id=1):
+    with get_connection() as db:
+        return [tuple(r) for r in db.execute(
+            "SELECT from_status, to_status FROM status_history "
+            "WHERE repair_id=? ORDER BY id", (repair_id,)
+        )]
+
+
+def test_new_request_starts_history(client):
+    customer(client)
+    assert repair(client).status_code == 302
+    assert history() == [(None, "Pending review")]
+
+
+def test_each_status_change_is_saved_to_history(client):
+    customer(client)
+    assert repair(client).status_code == 302
+    staff(client)
+
+    for status in ["Accepted", "In progress", "Completed"]:
+        post(client, "/repair/1/status", {"status": status})
+
+    assert history() == [
+        (None, "Pending review"),
+        ("Pending review", "Accepted"),
+        ("Accepted", "In progress"),
+        ("In progress", "Completed"),
+    ]
+    with get_connection() as db:
+        who = db.execute(
+            "SELECT DISTINCT u.role FROM status_history h "
+            "JOIN users u ON u.id = h.changed_by WHERE h.from_status IS NOT NULL"
+        ).fetchall()
+        assert [r["role"] for r in who] == ["admin"]
+
+
+def test_rejected_change_adds_no_history(client):
+    customer(client)
+    assert repair(client).status_code == 302
+    staff(client)
+
+    assert post(client, "/repair/1/status", {
+        "status": "Completed"
+    }).status_code == 400
+    assert history() == [(None, "Pending review")]
+
+
+def test_history_shows_on_detail_page(client):
+    customer(client)
+    assert repair(client).status_code == 302
+    staff(client)
+    post(client, "/repair/1/status", {"status": "Accepted"})
+
+    page = client.get("/repair/1").get_data(as_text=True)
+    assert "Status history" in page
+    assert "Pending review → Accepted" in page

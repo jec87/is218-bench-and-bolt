@@ -36,3 +36,12 @@ def migrate():
         for name, typ in [('user_id','INTEGER'),('service','TEXT'),('estimate','INTEGER'),('tracking','TEXT'),('photo','BLOB'),('created','TEXT'),('payment_method','TEXT'),('paid_amount','INTEGER'),('paid_date','TEXT'),('preferred_payment','TEXT')]:
             if name not in cols: db.execute(f'ALTER TABLE repairs ADD COLUMN {name} {typ}')
         db.execute('CREATE UNIQUE INDEX IF NOT EXISTS tracking_unique ON repairs(tracking)')
+        # Every status change gets a row, so staff can see who changed what and when.
+        db.execute('''CREATE TABLE IF NOT EXISTS status_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            repair_id INTEGER NOT NULL REFERENCES repairs(id),
+            from_status TEXT,
+            to_status TEXT NOT NULL,
+            changed_by INTEGER REFERENCES users(id),
+            changed_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )''')

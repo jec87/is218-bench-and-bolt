@@ -1,0 +1,259 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+:root {
+  --ink: #183b36;
+  --muted: #52645e;
+  --paper: #f5f3e9;
+  --line: #d7ddd1;
+  --lime: #d4ed95;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.6 "DM Sans",
+    sans-serif;
+}
+a {
+  color: inherit;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 6%;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font:
+    700 25px "Space Grotesk",
+    sans-serif;
+  text-decoration: none;
+}
+nav {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+nav a {
+  text-underline-offset: 6px;
+}
+main {
+  max-width: 1160px;
+  margin: auto;
+  padding: 48px 24px 80px;
+}
+h1,
+h2,
+h3 {
+  font-family: "Space Grotesk", sans-serif;
+  line-height: 1.1;
+}
+h1 {
+  font-size: clamp(38px, 5vw, 66px);
+  letter-spacing: -2px;
+  margin: 16px 0 24px;
+}
+h2 {
+  font-size: 27px;
+}
+p {
+  color: var(--muted);
+}
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 60px;
+  align-items: start;
+}
+.panel {
+  background: #fff;
+  padding: 30px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 12px 40px #183b3608;
+}
+.intro {
+  padding: 20px 0;
+}
+.note {
+  border-left: 3px solid #8ca263;
+  padding-left: 16px;
+  font-size: 14px;
+}
+.steps {
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+input,
+select,
+textarea {
+  font: inherit;
+  width: 100%;
+  border: 1px solid #aebdb2;
+  border-radius: 9px;
+  padding: 12px;
+  background: #fbfcf8;
+  color: var(--ink);
+}
+textarea {
+  min-height: 125px;
+  resize: vertical;
+}
+button,
+.button {
+  font:
+    600 15px "DM Sans",
+    sans-serif;
+  display: inline-block;
+  padding: 12px 22px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: white;
+  border-radius: 30px;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:hover,
+.button:hover {
+  background: #315b4e;
+}
+.secondary {
+  background: var(--lime);
+  color: var(--ink);
+}
+form button {
+  margin-top: 24px;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #a6682c;
+  outline-offset: 4px;
+}
+.table-wrap {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+th,
+td {
+  padding: 18px 12px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+td {
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+td a {
+  font-weight: bold;
+}
+.status {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: #eaf0e6;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.status.accepted {
+  background: #d4ed95;
+}
+.status.completed {
+  background: #cce4e0;
+}
+.status.declined {
+  background: #f1d9d0;
+}
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 26px;
+}
+.detail {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.detail strong {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.empty {
+  padding: 36px;
+  text-align: center;
+}
+footer {
+  padding: 24px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -90px;
+}
+.skip:focus {
+  top: 12px;
+  background: white;
+  padding: 12px;
+}
+.feedback {
+  margin: 20px 0;
+  padding: 16px;
+  background: #edf4da;
+  border-radius: 10px;
+}
+@media (max-width: 750px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  header,
+  .toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .panel {
+    padding: 22px;
+  }
+  main {
+    padding-top: 28px;
+  }
+  h1 {
+    letter-spacing: -1px;
+  }
+}

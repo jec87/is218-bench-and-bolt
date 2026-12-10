@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Inquiry saved | Bench &amp; Bolt
+{% endblock %}
+{% block content %}<section class="panel">
+<span class="eyebrow">Saved to the queue</span>
+<h1>Repair inquiry #{{ inquiry_id }} saved!</h1>
+<span class="status">Status: Pending review.</span>
+<p>This is not an appointment confirmation.</p>
+<div class="toolbar">
+<a class="button" href="{{ url_for('repair_detail',repair_id=inquiry_id) }}">Open inquiry →</a>
+<a href="{{ url_for('queue') }}">View repair queue</a>
+</div>
+</section>
+{% endblock %}

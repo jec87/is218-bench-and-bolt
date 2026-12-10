@@ -1,78 +1,42 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bench & Bolt | Repair Intake</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f5f0;
-            padding: 40px;
-        }
-
-        .container {
-            max-width: 550px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-        }
-
-        h1 { color: #254b3b; }
-
-        label {
-            display: block;
-            margin-top: 15px;
-            font-weight: bold;
-        }
-
-        input, select, textarea {
-            width: 100%;
-            padding: 10px;
-            margin-top: 5px;
-            box-sizing: border-box;
-        }
-
-        button {
-            margin-top: 20px;
-            padding: 12px 20px;
-            background: #254b3b;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>Bench & Bolt</h1>
-        <p>Staff Repair Inquiry Form</p>
-
-        <form method="POST" action="/submit">
-            <label for="rider">Rider Label</label>
-            <input id="rider" name="rider" required>
-
-            <label for="bike_type">Bike Type</label>
-            <select id="bike_type" name="bike_type" required>
-                <option value="city">City</option>
-                <option value="road">Road</option>
-                <option value="other">Other</option>
-            </select>
-
-            <label for="problem">Repair Problem</label>
-            <textarea id="problem" name="problem"
-                      minlength="1" maxlength="240"
-                      required></textarea>
-
-            <label for="preferred_day">Preferred Day (Optional)</label>
-            <input id="preferred_day" name="preferred_day"
-                   maxlength="40">
-
-            <button type="submit">Submit Repair Inquiry</button>
-        </form>
-    </div>
-</body>
-</html>
+{% extends 'base.html' %}
+{% block title %}Repair intake | Bench &amp; Bolt
+{% endblock %}
+{% block content %}<div class="layout">
+<section class="intro">
+<span class="eyebrow">Repair intake</span>
+<h1>A smoother start to every repair.</h1>
+<p>Capture the rider’s problem, then keep the team up to date from the first review to the final fix.</p>
+<ul class="steps">
+<li>
+<strong>Capture the inquiry</strong>
+<br>Use a synthetic rider label and describe the problem.</li>
+<li>
+<strong>Review with the team</strong>
+<br>Accept or decline the inquiry in the queue.</li>
+<li>
+<strong>Track the repair</strong>
+<br>Mark accepted work complete when it’s finished.</li>
+</ul>
+<p class="note">Saving an inquiry is not an appointment confirmation.</p>
+</section>
+<section class="panel">
+<h2>New repair inquiry</h2>
+<form method="POST" action="{{ url_for('submit') }}">
+<label for="rider">Rider label</label>
+<input id="rider" name="rider" required placeholder="e.g. Rider 12">
+<label for="bike_type">Bike type</label>
+<select id="bike_type" name="bike_type" required>
+<option value="city">City</option>
+<option value="road">Road</option>
+<option value="other">Other</option>
+</select>
+<label for="problem">What needs fixing?</label>
+<textarea id="problem" name="problem" maxlength="240" required placeholder="Describe the problem in up to 240 characters">
+</textarea>
+<label for="preferred_day">Preferred day (optional)</label>
+<input id="preferred_day" name="preferred_day" maxlength="40" placeholder="e.g. Friday afternoon">
+<button type="submit">Save repair inquiry →</button>
+</form>
+</section>
+</div>
+{% endblock %}

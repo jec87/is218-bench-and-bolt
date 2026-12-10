@@ -1,50 +1,7 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bench & Bolt | Repair Details</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f5f0;
-            padding: 40px;
-        }
-
-        .container {
-            max-width: 600px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-        }
-
-        h1 { color: #254b3b; }
-
-        .detail {
-            padding: 12px 0;
-            border-bottom: 1px solid #ddd;
-        }
-
-        a {
-            color: #254b3b;
-        }
-
-        button {
-            padding: 12px 18px;
-            margin: 8px 8px 0 0;
-            border: none;
-            border-radius: 6px;
-            background: #254b3b;
-            color: white;
-            cursor: pointer;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <a href="/queue">← Back to Repair Queue</a>
+{% extends 'base.html' %}
+{% block title %}Repair #{{ repair['id'] }} | Bench &amp; Bolt
+{% endblock %}
+{% block content %}<section class="panel">        <a href="/queue">← Back to Repair Queue</a>
 
         <h1>Repair Inquiry #{{ repair["id"] }}</h1>
 
@@ -89,6 +46,5 @@
         {% else %}
             <p>This inquiry has reached a final status.</p>
         {% endif %}
-    </div>
-</body>
-</html>
+</section>
+{% endblock %}

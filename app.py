@@ -47,11 +47,7 @@ def submit():
     inquiry_id = cursor.lastrowid
     connection.close()
 
-    return (
-        f"Repair inquiry #{inquiry_id} saved! "
-        "Status: Pending review. "
-        "This is not an appointment confirmation."
-    )
+    return render_template("confirmation.html", inquiry_id=inquiry_id)
 
 
 

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bench &amp; Bolt | Interactive demo</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="demo.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <a class="brand" href="#main">Bench &amp; Bolt</a>
+      <nav aria-label="Project">
+        <a href="https://jec87.github.io/is218-career-portfolio/"
+          >Jiyeon’s portfolio</a
+        ><a href="https://github.com/jec87/is218-bench-and-bolt">Source code</a>
+      </nav>
+    </header>
+    <main id="main">
+      <p class="note">
+        Interactive portfolio demo · Synthetic inquiries are saved in this
+        browser only. This demo follows the Flask app’s staff intake workflow.
+      </p>
+      <div class="layout">
+        <section class="intro">
+          <span class="eyebrow">Repair intake</span>
+          <h1>A smoother start to every repair.</h1>
+          <p>
+            Capture an inquiry, review the problem, and track it through
+            completion.
+          </p>
+          <p>
+            Pending review → Accepted → Completed<br />Pending review → Declined
+          </p>
+          <p class="note">
+            This is not an appointment confirmation. Use fictional rider labels.
+          </p>
+        </section>
+        <section class="panel">
+          <h2>New repair inquiry</h2>
+          <form id="intake">
+            <label for="rider">Rider label</label
+            ><input
+              id="rider"
+              name="rider"
+              required
+              placeholder="e.g. Rider 12"
+            /><label for="bike_type">Bike type</label
+            ><select id="bike_type" name="bike_type">
+              <option value="city">City</option>
+              <option value="road">Road</option>
+              <option value="other">Other</option></select
+            ><label for="problem">What needs fixing?</label
+            ><textarea
+              id="problem"
+              name="problem"
+              maxlength="240"
+              required
+            ></textarea
+            ><label for="preferred_day">Preferred day (optional)</label
+            ><input
+              id="preferred_day"
+              name="preferred_day"
+              maxlength="40"
+            /><button>Save repair inquiry →</button>
+          </form>
+        </section>
+      </div>
+      <p id="feedback" role="status" aria-live="polite"></p>
+      <section aria-labelledby="queue-title">
+        <div class="toolbar">
+          <h2 id="queue-title">Repair queue</h2>
+          <label
+            >Show status<select id="filter">
+              <option value="">All inquiries</option>
+              <option>Pending review</option>
+              <option>Accepted</option>
+              <option>Completed</option>
+              <option>Declined</option>
+            </select></label
+          >
+        </div>
+        <div id="queue" class="panel"></div>
+      </section>
+    </main>
+    <footer>
+      Bench &amp; Bolt · Fictional shop · IS218 Group Customer Studio
+    </footer>
+  </body>
+</html>

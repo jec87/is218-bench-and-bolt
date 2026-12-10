@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>
+{% block title %}Bench & Bolt
+{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<a class="brand" href="{{ url_for('home') }}">Bench & Bolt</a>
+<nav aria-label="Main">
+<a href="{{ url_for('home') }}">New inquiry</a>
+<a href="{{ url_for('queue') }}">Repair queue</a>
+</nav>
+</header>
+<main id="main">
+{% block content %}
+{% endblock %}</main>
+<footer>Bench & Bolt · Fictional bicycle repair shop · Staff intake</footer>
+</body>
+</html>

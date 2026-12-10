@@ -257,3 +257,25 @@ def test_history_shows_on_detail_page(client):
     page = client.get("/repair/1").get_data(as_text=True)
     assert "Status history" in page
     assert "Pending review → Accepted" in page
+
+
+def buttons(client, repair_id=1):
+    import re
+    page = client.get(f"/repair/{repair_id}").get_data(as_text=True)
+    return re.findall(r'<button name="status" value="([^"]+)"', page)
+
+
+def test_status_buttons_match_server_rules(client):
+    # The buttons a coordinator sees must be exactly the changes the server allows.
+    from app import STATUS_RULES
+    customer(client)
+    assert repair(client).status_code == 302
+    staff(client)
+
+    path = ["Accepted", "In progress", "Completed"]
+    for next_status in path + [None]:
+        status = get_connection().execute(
+            "SELECT status FROM repairs WHERE id=1").fetchone()["status"]
+        assert buttons(client) == list(STATUS_RULES.get(status, ()))
+        if next_status:
+            post(client, "/repair/1/status", {"status": next_status})

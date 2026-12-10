@@ -86,7 +86,7 @@ Compare simple conditional status checks with centralized state-transition rules
 
 We will evaluate which approach is easier to understand, test, and maintain.
 
-Status: Planned, not tested.
+Status: Done Dec 10. Kept the centralized table (`STATUS_RULES`). See PROJECT_RECORD.md, First Working Slice.
 
 ## Team Responsibilities
 
@@ -106,7 +106,7 @@ Status: Planned, not tested.
 Responsibilities are proposed and still need both teammates' confirmation.
 
 ## Customer Change Request
-Not requested yet. The change request will be discussed after the first working application slice.
+Deferred (Dec 10, 2026). The scenario's one change is a "Needs follow-up" flag on a request. We reached it during the protected finishing week, so per the kit we deferred it and finished the agreed workflow. See PROJECT_RECORD.md, Integrated Build.
 
 ## Current Evidence
 - Scenario selected: Bench & Bolt

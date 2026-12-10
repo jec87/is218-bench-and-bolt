@@ -184,7 +184,7 @@ One stored request flows into the coordinator queue:
 staff fill in the intake form → the request is saved in SQLite with an ID and "Pending review" → it shows in the queue → staff open it and change its status.
 
 - **Built by Jiyeon (Member 1)**, Nov 12: [3b83ba5](https://github.com/jec87/is218-bench-and-bolt/commit/3b83ba5) (form, database, queue, detail page, status rules) and [c294f84](https://github.com/jec87/is218-bench-and-bolt/commit/c294f84) (tests).
-- The scope has grown since then (customer portal, payments, earnings, added Dec 10). Those are not part of this slice. See Review 3.
+- The scope has grown since then (customer portal, payments, earnings, added Dec 10). Those are not part of this slice.
 
 ### Checks (actually run Dec 10 on main, [27793cb](https://github.com/jec87/is218-bench-and-bolt/commit/27793cb))
 
@@ -243,7 +243,55 @@ Member 2: cross-reviewed Jiyeon's intake form in the running app, found the stat
 
 ## Integrated Build
 
-*Review 3. Not started.*
+*Review 3. Written Dec 10, 2026 (turned in late). Checked on main after PRs #3 and #4 were merged.*
+
+**Links:** [repository](https://github.com/jec87/is218-bench-and-bolt) · run it: `python -m flask --app app run --port 5003` ([setup](https://github.com/jec87/is218-bench-and-bolt#run-locally)) · [tests](https://github.com/jec87/is218-bench-and-bolt/blob/main/tests/test_app.py) · [status history PR #3](https://github.com/jec87/is218-bench-and-bolt/pull/3)
+
+### One request, start to finish (actually run Dec 10)
+
+Claude ran this in my session against a fresh database, as staff (`admin1`), with a browser script:
+
+| Step | What happened |
+|---|---|
+| 1. Store | Staff submitted "Rider 12, city bike, Flat rear tire" at `/request`. It saved and landed in the queue as Pending review. |
+| 2. Queue | Rider 12 showed in the queue. |
+| 3. Next allowed status | While pending, the only buttons were **Accepted** and **Declined** (they come from `STATUS_RULES`). |
+| 4. Rejected action | Sent Pending review → Completed straight to the server: **HTTP 400**, status unchanged. |
+| 5. Handoff | Accepted → Completed. Status shows Completed. |
+| 6. History | Three rows: Submitted as Pending review, Pending review → Accepted, Accepted → Completed, each with time and "by Workshop admin". |
+| 7. Restart | Stopped the app (confirmed it was down), started it again, and logged back in. Rider 12 was still in the Completed queue with all 3 history rows. |
+
+Automated: `python -m pytest -q` → **23 passed**. Covers valid/invalid intake, allowed and rejected status changes, declined can't reopen, history, buttons matching the rules, privacy, and CSRF.
+
+TODO: I run the same steps live on my Mac for the demo.
+
+### What each person built
+
+- **Jiyeon (Member 1):** intake form, validation, queue, status changes and tests (Nov 12); logins and the redesign (Dec 10).
+- **Joyce (Member 2):** status history ([PR #3](https://github.com/jec87/is218-bench-and-bolt/pull/3)), status rules in one table with a drift test ([PR #4](https://github.com/jec87/is218-bench-and-bolt/pull/4)), the plan review ([PR #2](https://github.com/jec87/is218-bench-and-bolt/pull/2)), and the checks above.
+
+### The customer's one change request: deferred
+
+The kit's change for this scenario is one **"Needs follow-up" flag** on a request (a marker, not a new status). We didn't ask for it before finish week started. The kit says: "Once that week starts, defer new scope and discuss only finishing the agreement." So we're **deferring it**.
+
+- **If built later:** one yes/no column on `repairs`, a toggle on the detail page, a marker in the queue, and 2 tests (set it; it survives restart). About 30 min.
+- **Why not now:** the deadline is today, and the agreed workflow had to work first.
+
+### Real peer (separate from the simulated customer)
+
+A peer from outside the class tried the app on my Mac (Dec 10). See Review 2. Everything worked, and they had no suggestions. TODO: a real IS218 classmate task → issue → change → retest (Review 4).
+
+### Teammate check
+
+Jiyeon checked the status-history work and this section on Dec 10.
+
+### AI use (Review 3)
+
+Claude wrote the browser script for the end-to-end and restart check, ran it, and drafted this section. I chose to defer the change request.
+
+### Review 3 submission line (Joyce)
+
+Member 2: built status history and the single status-rules table, then ran the full request path (store → queue → rejected action → handoff → restart) and recorded the customer change as deferred.
 
 ## Improve and Hand Off
 

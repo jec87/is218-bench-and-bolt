@@ -178,3 +178,22 @@ Partner review of detailed plan: Pending.
 - Commit the customer notes and README
 - Record real partner feedback
 - Begin the first working application slice
+
+## Updated interface and public browser demo
+
+The Flask app now shares navigation, styling, and status displays across intake,
+queue, details, and a confirmation screen that links to the saved inquiry.
+Run locally for trusted staff with `python -m pip install Flask`, then
+`python app.py`. Run the existing tests with `python -m pip install pytest`
+and `python -m pytest -q` from this repository.
+
+The separate demo in `docs/` follows the same staff intake and status rules.
+It saves fictional inquiries in this browser's localStorage. It has no shared
+staff database. Open it with `python -m http.server 8000 --directory docs`.
+For GitHub Pages, choose **Deploy from a branch**, **main**, and **/docs** under
+Settings → Pages after merging these changes. The demo's intended URL is
+https://jec87.github.io/is218-bench-and-bolt/.
+
+This UI work and browser demo were implemented with AI assistance. Human peer
+review and final handoff remain pending. The existing planning record above
+retains the original scope and customer agreement.

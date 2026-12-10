@@ -295,4 +295,48 @@ Member 2: built status history and the single status-rules table, then ran the f
 
 ## Improve and Hand Off
 
-*Review 4. Not started.*
+*Review 4. Written Dec 10, 2026 (turned in late).*
+
+| Record | Evidence |
+|---|---|
+| Reviewer / date / version | A peer from outside the class, Dec 10, 2026, on `main` at [c516bc3](https://github.com/jec87/is218-bench-and-bolt/commit/c516bc3), running on my Mac |
+| Task (no coaching) | "Make a rider account, submit a repair request for a flat tire, then check its status." |
+| What happened | They finished the whole task without getting stuck. |
+| Their suggestion | Mark required fields with a red star, so you know before submitting instead of finding out after leaving one blank. |
+| Issue | [#7](https://github.com/jec87/is218-bench-and-bolt/issues/7). Response: act. |
+| Change | [d36f34c](https://github.com/jec87/is218-bench-and-bolt/commit/d36f34c): red star on the 5 required fields (rider name, bike type, type of repair, description, payment), a "* Required" note at the top, and "Select all that apply" → "Select at least one". |
+| Retest | New test `test_required_fields_are_marked_before_submitting`: failed before the change, passes after. `python -m pytest -q` → **24 passed**. The peer looked at the updated form and said it looks easier to navigate as a customer. Issue closed. |
+
+### Architecture (final)
+
+```
+Rider browser ─┐
+               ├─HTML forms─> Flask app (app.py) ──SQL──> SQLite (repairs.db)
+Staff browser ─┘                 │
+                                 ├─ sign-in: riders and staff are separate roles (checked on the server)
+                                 ├─ STATUS_RULES: one table of allowed status changes
+                                 │    (the server checks it; the detail page builds its buttons from it)
+                                 ├─ repairs: each request and its current status
+                                 └─ status_history: one row per change (from, to, who, when)
+```
+
+**One design decision I can explain:** every allowed status change also writes a `status_history` row in the same database transaction. If the update doesn't happen (for example, another tab changed it first), no history row is written. So the history never shows a change that didn't happen.
+
+### Handoff
+
+- **Version:** `main` after this section is merged.
+- **Setup:** Python 3.12. Run `python3 -m venv .venv` and `.venv/bin/pip install -r requirements.txt`. Make a staff account with `.venv/bin/flask --app app create-admin`. Start it with `.venv/bin/flask --app app run --port 5003` and open http://127.0.0.1:5003. I did this setup from a fresh clone on my Mac on Dec 10.
+- **Checks:** `.venv/bin/python -m pytest -q` → 24 passed. The full request path and restart check are in Integrated Build.
+- **Limits:**
+  - It runs locally.
+  - The customer's "Needs follow-up" change is deferred.
+  - The browser-only demo in `docs/` doesn't have status history.
+  - An older README line says `python app.py`, which doesn't start the server. Use `flask run` above.
+
+### Simulated customer acceptance
+
+Not done. The final acceptance conversation with the simulated customer hasn't happened yet.
+
+### What I learned using an AI agent
+
+TODO: my reflection.

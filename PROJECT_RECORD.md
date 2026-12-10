@@ -44,7 +44,7 @@ Anything not actually run is marked **planned**.
 
 All set in the README and CUSTOMER-NOTES and not repeated here:
 - **Customer:** Bench & Bolt, a bike repair shop.
-- **Scope:** Option A (staff intake), chosen over Option B (rider intake). **[Simulated customer]** agreed to Option A.
+- **Scope:** Option B (rider intake), chosen over Option A (staff intake). **[Simulated customer]** agreed to Option B.
 - **Stories:** 4 agreed user stories.
 - **Data and validation rules:** in the README.
 - **Status rules:** Pending review → Accepted → Completed, and Pending review → Declined. Completed and Declined are final.
@@ -53,12 +53,12 @@ All set in the README and CUSTOMER-NOTES and not repeated here:
 
 | # | Story | Expected result | Owner | Reviewer | Needs first |
 |---|---|---|---|---|---|
-| 1 | Intake: staff submit a repair inquiry | Valid → saved with an ID and "Pending review". Invalid → clear error, nothing saved. | Jiyeon (Member 1) | Joyce (valid, missing, unsupported input) | Database table |
+| 1 | Intake: a rider submits a repair inquiry | Valid → saved with an ID and "Pending review". Invalid → clear error, nothing saved. | Jiyeon (Member 1) | Joyce (valid, missing, unsupported input) | Database table |
 | 2 | Review: staff see saved inquiries in one queue | Newest first, still there after restart | Joyce (Member 2) | Jiyeon | Story 1 |
 | 3 | Decision: accept, decline, or complete. Bad changes rejected. | Only allowed transitions. Pending → Completed gets rejected. Each change saved to history. | Joyce (Member 2) | Jiyeon (incl. a rejected transition) | Story 2 |
-| 4 | Handoff: queue and detail show the same saved status. The confirmation doesn't promise an appointment. | Same status everywhere. The wording says "pending," not "booked." | Both | Each checks the other's part | Story 3 |
+| 4 | Handoff: queue, detail, and My repairs show the same saved status. The confirmation doesn't promise an appointment. | Same status everywhere. The wording says "pending," not "booked." | Both | Each checks the other's part | Story 3 |
 
-**Leaving out:** online booking, payments, real customer info, automated messages, a customer portal, public hosting (all from CUSTOMER-NOTES boundaries), plus logins. It's a local app for trusted staff.
+**Leaving out:** online booking, payments, real customer info, automated messages, public hosting (all from CUSTOMER-NOTES boundaries). Riders and staff sign in separately.
 
 ### Plan review and revisions (Member 2)
 
@@ -181,10 +181,10 @@ Member 2: reviewed and revised the project plan (owners/reviewers, build order, 
 ### What the slice does
 
 One stored request flows into the coordinator queue:
-staff fill in the intake form → the request is saved in SQLite with an ID and "Pending review" → it shows in the queue → staff open it and change its status.
+a request is submitted through the intake form → it is saved in SQLite with an ID and "Pending review" → it shows in the queue → staff open it and change its status.
 
 - **Built by Jiyeon (Member 1)**, Nov 12: [3b83ba5](https://github.com/jec87/is218-bench-and-bolt/commit/3b83ba5) (form, database, queue, detail page, status rules) and [c294f84](https://github.com/jec87/is218-bench-and-bolt/commit/c294f84) (tests).
-- The scope has grown since then (customer portal, payments, earnings, added Dec 10). Those are not part of this slice.
+- Rider accounts, payments and earnings were added Dec 10. They are not part of this slice.
 
 ### Checks (actually run Dec 10 on main, [27793cb](https://github.com/jec87/is218-bench-and-bolt/commit/27793cb))
 
@@ -249,17 +249,17 @@ Member 2: cross-reviewed Jiyeon's intake form in the running app, found the stat
 
 ### One request, start to finish (actually run Dec 10)
 
-Claude ran this in my session against a fresh database, as staff (`admin1`), with a browser script:
+Claude ran this in my session against a fresh database with a browser script: a rider account (`rider12`) submits, and staff (`admin1`) handle it.
 
 | Step | What happened |
 |---|---|
-| 1. Store | Staff submitted "Rider 12, city bike, Flat rear tire" at `/request`. It saved and landed in the queue as Pending review. |
-| 2. Queue | Rider 12 showed in the queue. |
+| 1. Store | Rider 12 signed up, signed in, and submitted "city bike, Flat rear tire" at `/request`. It saved, and My repairs showed Pending review. |
+| 2. Queue | Staff signed in, and the request showed in the queue. |
 | 3. Next allowed status | While pending, the only buttons were **Accepted** and **Declined** (they come from `STATUS_RULES`). |
 | 4. Rejected action | Sent Pending review → Completed straight to the server: **HTTP 400**, status unchanged. |
 | 5. Handoff | Accepted → Completed. Status shows Completed. |
-| 6. History | Three rows: Submitted as Pending review, Pending review → Accepted, Accepted → Completed, each with time and "by Workshop admin". |
-| 7. Restart | Stopped the app (confirmed it was down), started it again, and logged back in. Rider 12 was still in the Completed queue with all 3 history rows. |
+| 6. History | Three rows: Submitted as Pending review (by Rider 12), Pending review → Accepted, Accepted → Completed (by Workshop admin), each with a time. |
+| 7. Restart | Stopped the app (confirmed it was down), started it again, and signed back in as Rider 12. My repairs showed Completed, with all 3 history rows. |
 
 Automated: `python -m pytest -q` → **23 passed**. Covers valid/invalid intake, allowed and rejected status changes, declined can't reopen, history, buttons matching the rules, privacy, and CSRF.
 

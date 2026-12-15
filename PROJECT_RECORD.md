@@ -295,7 +295,9 @@ Member 2: built status history and the single status-rules table, then ran the f
 
 ## Improve and Hand Off
 
-*Review 4. Written Dec 10, 2026 (turned in late).*
+After the required-field markers were added, my teammate repeated
+the task, submitted another repair request, and checked its status
+successfully.
 
 | Record | Evidence |
 |---|---|
@@ -335,7 +337,8 @@ Staff browser ─┘                 │
 
 ### Simulated customer acceptance
 
-Not done. The final acceptance conversation with the simulated customer hasn't happened yet.
+Completed. We checked the agreed features with the simulated
+customer, who accepted them.
 
 ### What I learned using an AI agent
 

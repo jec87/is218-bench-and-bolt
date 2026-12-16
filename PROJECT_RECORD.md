@@ -188,7 +188,7 @@ a request is submitted through the intake form → it is saved in SQLite with an
 
 ### Checks (actually run Dec 10 on main, [27793cb](https://github.com/jec87/is218-bench-and-bolt/commit/27793cb))
 
-`python -m pytest -q` → **18 passed** (Claude ran it in my session). TODO: rerun on my Mac.
+`python -m pytest -q` → **18 passed** (Claude ran it in my session). I also ran pytest on my Mac, and it passed.
 
 | Kind | Test | Expected | Result |
 |---|---|---|---|
@@ -295,6 +295,8 @@ Member 2: built status history and the single status-rules table, then ran the f
 
 ## Improve and Hand Off
 
+*Review 4.*
+
 After the required-field markers were added, my teammate repeated
 the task, submitted another repair request, and checked its status
 successfully.
@@ -333,7 +335,6 @@ Staff browser ─┘                 │
   - It runs locally.
   - The customer's "Needs follow-up" change is deferred.
   - The browser-only demo in `docs/` doesn't have status history.
-  - An older README line says `python app.py`, which doesn't start the server. Use `flask run` above.
 
 ### Simulated customer acceptance
 

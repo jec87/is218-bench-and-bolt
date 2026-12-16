@@ -58,7 +58,7 @@ All set in the README and CUSTOMER-NOTES and not repeated here:
 | 3 | Decision: accept, decline, or complete. Bad changes rejected. | Only allowed transitions. Pending → Completed gets rejected. Each change saved to history. | Joyce (Member 2) | Jiyeon (incl. a rejected transition) | Story 2 |
 | 4 | Handoff: queue, detail, and My repairs show the same saved status. The confirmation doesn't promise an appointment. | Same status everywhere. The wording says "pending," not "booked." | Both | Each checks the other's part | Story 3 |
 
-**Leaving out:** online booking, payments, real customer info, automated messages, public hosting (all from CUSTOMER-NOTES boundaries). Riders and staff sign in separately.
+**Leaving out:** online booking, online payments, real customer info, automated messages, public hosting (all from CUSTOMER-NOTES boundaries). Riders and staff sign in separately.
 
 ### Plan review and revisions (Member 2)
 
@@ -157,7 +157,7 @@ SQLite file (repairs.db)
 
 ### Real peer review (Review 1)
 
-TODO: real classmate review. Needs a classmate **outside our team** to try story 1 and say what's confusing. Recorded in a GitHub issue with act / investigate / defer / decline.
+Not done in Review 1. The first real peer test came in Review 2 (a peer outside class), and their suggestion became [issue #7](https://github.com/jec87/is218-bench-and-bolt/issues/7) in Review 4.
 
 ### AI use (Review 1)
 
@@ -231,7 +231,7 @@ Joyce ran the app on her Mac (Dec 10), logged in as staff, and tried Jiyeon's in
 
 A peer from outside the class tried the app on Joyce's Mac (Dec 10): registering, logging in with a wrong password (correctly refused), leaving fields blank (browser asked to fill them in), submitting a request, moving it through progress to Completed, and recording payment. Everything worked, and they had no suggestions.
 
-TODO: a real IS218 classmate review for Review 4 (the course asks for a classmate, and it needs an issue → change → retest).
+Their later task, suggestion, issue, change and retest are in Improve and Hand Off ([issue #7](https://github.com/jec87/is218-bench-and-bolt/issues/7)).
 
 ### AI use (Review 2)
 
@@ -263,7 +263,7 @@ Claude ran this in my session against a fresh database with a browser script: a 
 
 Automated: `python -m pytest -q` → **23 passed**. Covers valid/invalid intake, allowed and rejected status changes, declined can't reopen, history, buttons matching the rules, privacy, and CSRF.
 
-TODO: I run the same steps live on my Mac for the demo.
+Rerun Dec 16 on main ([0f172f0](https://github.com/jec87/is218-bench-and-bolt/commit/0f172f0)) with the same steps: same results (buttons Accepted/Declined, HTTP 400, 3 history rows, Completed after restart), and 24 tests passed. **Planned:** I run these steps live on my Mac in the demo.
 
 ### What each person built
 
@@ -279,7 +279,7 @@ The kit's change for this scenario is one **"Needs follow-up" flag** on a reques
 
 ### Real peer (separate from the simulated customer)
 
-A peer from outside the class tried the app on my Mac (Dec 10). See Review 2. Everything worked, and they had no suggestions. TODO: a real IS218 classmate task → issue → change → retest (Review 4).
+A peer from outside the class tried the app on my Mac (Dec 10). See Review 2. Everything worked, and they had no suggestions. Their later task, suggestion ([issue #7](https://github.com/jec87/is218-bench-and-bolt/issues/7)), change and retest are in Improve and Hand Off.
 
 ### Teammate check
 
@@ -340,6 +340,12 @@ Staff browser ─┘                 │
 Completed. We checked the agreed features with the simulated
 customer, who accepted them.
 
+This is AI role-play (the customer kit's customer mode, Maya Chen), not a real person, and it is kept separate from the real peer above. Dec 16:
+
+- **Maya asked for** one requested workflow, one rejected action, and the request still saved after a restart.
+- **Evidence shown to her** (rerun Dec 16 on [0f172f0](https://github.com/jec87/is218-bench-and-bolt/commit/0f172f0), see Integrated Build): a rider submitted a flat-tire request → staff saw it in the queue → only Accepted/Declined were offered → Pending review → Completed was refused (HTTP 400) → Accepted → Completed → the rider still saw Completed, with 3 history rows, after the app restarted. `pytest` → 24 passed.
+- **Maya's summary:** rider intake, the one queue, accept/decline/complete, the blocked jump to Completed, and saving across restarts match what we agreed. The "Needs follow-up" flag is still deferred, so that stays open. She accepts the agreed workflow on that condition. (Simulated feedback only. Not a grade, and not a security check.)
+
 ### What I learned using an AI agent
 
-TODO: my reflection.
+I expected Claude to build things fast, and it did. It built status history with tests first and they passed. But it also got things wrong: it told me to run `python app.py`, which doesn't start this app, and some of its explanations confused me until I checked our actual files. Next time I'd read our customer notes and README myself first and ask the AI to quote the file instead of explaining from memory.

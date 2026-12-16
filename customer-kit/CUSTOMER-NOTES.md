@@ -34,8 +34,11 @@ Both team members agreed to the Bench & Bolt scenario. The fictional customer ag
 - Generated inquiry ID
 - Fictional rider label
 - Bike type: city, road, or other
+- Type of repair: at least one
 - Problem description: 1–240 nonblank characters
 - Optional preferred day: maximum 40 characters
+- Optional photo of the bike
+- Payment preference: cash or card
 - Current status
 - Creation order
 
@@ -62,7 +65,7 @@ The queue and detail view must show the same stored information.
 
 ## Project Boundaries
 - No online booking
-- No payments
+- No online payments (staff only record a cash or card payment made at the shop)
 - No real customer information
 - No automated messages
 
@@ -76,7 +79,7 @@ The application runs locally. Riders and staff sign in separately, and coordinat
 - pytest
 
 ## Planned Architecture
-Staff -> Flask application -> SQLite database
+Riders and staff (browser) -> Flask application -> SQLite database
 
 Flask will handle validation and workflow rules. SQLite will store repair inquiries and their statuses.
 
@@ -102,7 +105,7 @@ Status: Done Dec 10. Kept the centralized table (`STATUS_RULES`). See PROJECT_RE
 - Persistence and status tests
 - Review Member 1's intake work
 
-Responsibilities are proposed and still need both teammates' confirmation.
+What each person actually built is in PROJECT_RECORD.md (Integrated Build).
 
 ## Customer Change Request
 Deferred (Dec 10, 2026). The scenario's one change is a "Needs follow-up" flag on a request. We reached it during the protected finishing week, so per the kit we deferred it and finished the agreed workflow. See PROJECT_RECORD.md, Integrated Build.
@@ -112,15 +115,11 @@ Deferred (Dec 10, 2026). The scenario's one change is a "Needs follow-up" flag o
 - Scope selected: Option B
 - Simulated customer agreement: Completed
 - Partner agreement on scenario: Confirmed
-- Detailed partner review: Pending
-- Application implementation: Not started
-- Automated tests: Not run
-- Real peer testing: Not completed
+- Detailed partner review: Done (see PROJECT_RECORD.md)
+- Application implementation: Done
+- Automated tests: 24 passed (pytest)
+- Real peer testing: Done (peer outside class, issue #7, change and retest in PROJECT_RECORD.md)
+- Simulated customer acceptance: Done Dec 16 (see PROJECT_RECORD.md)
 
 ## Next Steps
-1. Confirm team responsibilities.
-2. Review the project plan with the partner.
-3. Begin the first working application slice.
-4. Test valid and invalid repair requests.
-5. Record real peer feedback in GitHub.
-
+The agreed workflow is finished. The only open item is the deferred "Needs follow-up" flag.

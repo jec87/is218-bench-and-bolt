@@ -310,9 +310,9 @@ Partner review of detailed plan: Pending.
 
 The Flask app now shares navigation, styling, and status displays across intake,
 queue, details, and a confirmation screen that links to the saved inquiry.
-Run locally for trusted staff with `python -m pip install Flask`, then
-`python app.py`. Run the existing tests with `python -m pip install pytest`
-and `python -m pytest -q` from this repository.
+Run it locally with the steps in [Run Locally](#run-locally)
+(`python3 -m flask --app app run --port 5003`). Run the tests with
+`python3 -m pytest -q` from this repository.
 
 The separate demo in `docs/` follows the same intake and status rules.
 It saves fictional inquiries in this browser's localStorage. It has no shared
